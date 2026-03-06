@@ -139,6 +139,8 @@ export function buildUtilityTools(client: BlandClient) {
         // Step 2: publish
         await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, {
           status: "active",
+          nodes: pathway.nodes ?? [],
+          edges: pathway.edges ?? [],
         });
         return {
           success: true,
@@ -198,7 +200,16 @@ export function buildUtilityTools(client: BlandClient) {
   };
 }
 
-/** Sanitize a node ID to a valid Mermaid identifier (alphanumeric + underscores only). */
+/**
+ * Sanitize a node ID to a valid Mermaid identifier (alphanumeric + underscores only).
+ * Appends a numeric suffix when sanitization changes the id to prevent collisions
+ * between ids like "step-1" and "step_1" both mapping to "step_1".
+ */
 function sanitizeId(id: string): string {
-  return id.replace(/[^a-zA-Z0-9_]/g, "_");
+  const sanitized = id.replace(/[^a-zA-Z0-9_]/g, "_");
+  if (sanitized !== id) {
+    const suffix = id.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0) % 1000;
+    return `${sanitized}_${suffix}`;
+  }
+  return sanitized;
 }

@@ -83,22 +83,26 @@ export function buildPathwayTools(client: BlandClient) {
 
     /**
      * Update metadata (name/description) of an existing pathway.
-     * BlandAI uses POST (not PATCH/PUT) for updates.
+     * Fetches the pathway first to preserve nodes and edges in the POST body,
+     * since BlandAI treats absent fields as "clear" on update.
      */
     async update_pathway(input: UpdatePathwayInput): Promise<ToolResponse> {
       try {
-        const updates: Record<string, unknown> = {};
-        if (input.name !== undefined) updates["name"] = input.name;
-        if (input.description !== undefined) updates["description"] = input.description;
-
-        const updated = await client.request(
-          "POST",
-          `/v1/convo_pathway/${input.pathwayId}`,
-          updates
+        // Fetch first to preserve nodes and edges in the update payload
+        const source = await client.request<PathwayDetail>(
+          "GET",
+          `/v1/convo_pathway/${input.pathwayId}`
         );
+        const body: Record<string, unknown> = {
+          nodes: source.nodes ?? [],
+          edges: source.edges ?? [],
+        };
+        if (input.name !== undefined) body["name"] = input.name;
+        if (input.description !== undefined) body["description"] = input.description;
+
+        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, body);
         return {
           success: true,
-          data: updated,
           message: `Updated pathway ${input.pathwayId}.`,
         };
       } catch (err) {

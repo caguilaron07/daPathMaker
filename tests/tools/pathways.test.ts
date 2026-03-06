@@ -69,16 +69,27 @@ describe("create_pathway", () => {
 });
 
 describe("update_pathway", () => {
-  it("sends POST request and returns success", async () => {
-    const client = makeClient({ id: "p1", name: "Renamed" });
+  it("fetches then sends POST request with full payload", async () => {
+    let callCount = 0;
+    const client: BlandClient = {
+      request: vi.fn().mockImplementation(async () => {
+        callCount++;
+        if (callCount === 1) return { id: "p1", name: "Old", nodes: [], edges: [] };
+        return { id: "p1", name: "Renamed" };
+      }),
+    };
     const tools = buildPathwayTools(client);
     const result = await tools.update_pathway({ pathwayId: "p1", name: "Renamed" });
     expect(result.success).toBe(true);
-    expect(client.request).toHaveBeenCalledWith("POST", "/v1/convo_pathway/p1", expect.objectContaining({ name: "Renamed" }));
+    expect(client.request).toHaveBeenCalledTimes(2);
+    // Verify POST includes nodes and edges
+    const postCall = (client.request as ReturnType<typeof vi.fn>).mock.calls[1] as [string, string, Record<string, unknown>];
+    expect(postCall[2]).toHaveProperty("nodes");
+    expect(postCall[2]).toHaveProperty("edges");
   });
 
   it("returns failure on API error", async () => {
-    const tools = buildPathwayTools(makeErrorClient({ status: 404, message: "Pathway not found" }));
+    const tools = buildPathwayTools({ request: vi.fn().mockRejectedValue({ status: 404, message: "Pathway not found" }) });
     const result = await tools.update_pathway({ pathwayId: "p1", name: "x" });
     expect(result.success).toBe(false);
     expect(result.message).toContain("Pathway not found");
