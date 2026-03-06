@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeAll } from "vitest";
 
 vi.mock("../src/lib/client.js", () => ({
   createClient: vi.fn().mockReturnValue({
@@ -10,6 +10,10 @@ vi.mock("../src/lib/client.js", () => ({
 import { buildServer, TOOL_NAMES } from "../src/server.js";
 
 describe("buildServer", () => {
+  beforeAll(() => {
+    process.env["BLAND_API_KEY"] = "test-key";
+  });
+
   it("exports exactly 20 tool names", () => {
     expect(TOOL_NAMES).toHaveLength(20);
   });
@@ -29,7 +33,11 @@ describe("buildServer", () => {
   });
 
   it("creates a server without throwing", () => {
-    process.env["BLAND_API_KEY"] = "test-key";
     expect(() => buildServer()).not.toThrow();
+  });
+
+  it("TOOL_NAMES contains no duplicates", () => {
+    const unique = new Set(TOOL_NAMES);
+    expect(unique.size).toBe(TOOL_NAMES.length);
   });
 });
