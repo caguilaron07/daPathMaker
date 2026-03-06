@@ -80,4 +80,32 @@ describe("client.request retry", () => {
     expect(mockFetch).toHaveBeenCalledTimes(3);
     vi.unstubAllGlobals();
   });
+
+  it("does not retry on 4xx non-retryable errors", async () => {
+    const client = createClient();
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "not found" }), { status: 404 })
+    );
+    vi.stubGlobal("fetch", mockFetch);
+
+    await expect(client.request("GET", "/v1/convo_pathway/bad-id")).rejects.toBeDefined();
+    expect(mockFetch).toHaveBeenCalledTimes(1); // no retry on 404
+    vi.unstubAllGlobals();
+  });
+
+  it("sends authorization header without Bearer prefix", async () => {
+    process.env["BLAND_API_KEY"] = "my-secret-key";
+    const client = createClient();
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: true }), { status: 200 })
+    );
+    vi.stubGlobal("fetch", mockFetch);
+
+    await client.request("GET", "/v1/convo_pathway");
+    const callArgs = mockFetch.mock.calls[0] as [string, RequestInit];
+    const headers = callArgs[1].headers as Record<string, string>;
+    expect(headers["authorization"]).toBe("my-secret-key");
+    expect(headers["authorization"]).not.toContain("Bearer");
+    vi.unstubAllGlobals();
+  });
 });

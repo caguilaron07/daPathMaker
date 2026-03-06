@@ -54,7 +54,7 @@ function makeRequest(apiKey: string) {
         // Network-level failure (no response) — retry
         lastError = networkErr;
         if (attempt < MAX_RETRIES) {
-          await sleep(RETRY_DELAY_MS * attempt);
+          await sleep(RETRY_DELAY_MS * 2 ** (attempt - 1));
           continue;
         }
         break;
@@ -83,7 +83,7 @@ function makeRequest(apiKey: string) {
         throw normalizeError(lastError);
       }
 
-      await sleep(RETRY_DELAY_MS * attempt);
+      await sleep(RETRY_DELAY_MS * 2 ** (attempt - 1));
     }
 
     throw normalizeError(lastError);
