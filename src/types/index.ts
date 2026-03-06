@@ -17,19 +17,19 @@ export type NodeType =
   | "Scheduling";
 
 /** Data fields per node type */
-export type DefaultNodeData = { text: string; [key: string]: unknown };
-export type EndCallNodeData = { message?: string; [key: string]: unknown };
-export type TransferNodeData = { transferNumber: string; [key: string]: unknown };
-export type KnowledgeBaseNodeData = { kbId: string; prompt: string; [key: string]: unknown };
+export type DefaultNodeData = { text: string };
+export type EndCallNodeData = { message?: string };
+export type TransferNodeData = { transferNumber: string; message?: string };
+export type KnowledgeBaseNodeData = { kbId: string; prompt: string; fallbackMessage?: string };
 export type WebhookNodeData = {
   url: string;
-  method: string;
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   headers?: Record<string, string>;
   body?: unknown;
   responseMapping?: Record<string, string>;
 };
-export type CustomCodeNodeData = { code: string; [key: string]: unknown };
-export type SchedulingNodeData = { calendarId: string; [key: string]: unknown };
+export type CustomCodeNodeData = { code: string; timeout?: number };
+export type SchedulingNodeData = { calendarId: string; confirmationMessage?: string; timezone?: string };
 
 export type NodeData =
   | DefaultNodeData

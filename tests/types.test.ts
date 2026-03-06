@@ -1,33 +1,49 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expectTypeOf } from "vitest";
 import type { ToolResponse, NodeType, PathwayNode, PathwayEdge, PathwaySpec } from "../src/types/index.js";
 
 describe("ToolResponse", () => {
-  it("accepts a success response", () => {
-    const r: ToolResponse = { success: true, message: "ok" };
-    expect(r.success).toBe(true);
+  it("success shape is assignable", () => {
+    expectTypeOf({ success: true, message: "ok" }).toMatchTypeOf<ToolResponse>();
   });
 
-  it("accepts a failure response with errors", () => {
-    const r: ToolResponse = {
-      success: false,
-      message: "validation failed",
-      errors: ["Node 'x' missing field text"],
-    };
-    expect(r.errors).toHaveLength(1);
+  it("has optional data and errors fields", () => {
+    expectTypeOf<ToolResponse>().toHaveProperty("data");
+    expectTypeOf<ToolResponse>().toHaveProperty("errors");
+  });
+
+  it("is generic over data type", () => {
+    expectTypeOf<ToolResponse<string[]>>().toHaveProperty("data").toEqualTypeOf<string[] | undefined>();
   });
 });
 
 describe("NodeType", () => {
-  it("covers all 7 node types", () => {
-    const types: NodeType[] = [
-      "Default",
-      "End Call",
-      "Transfer Node",
-      "Knowledge Base",
-      "Webhook",
-      "Custom Code",
-      "Scheduling",
-    ];
-    expect(types).toHaveLength(7);
+  it("includes all 7 expected values", () => {
+    expectTypeOf<"Default">().toMatchTypeOf<NodeType>();
+    expectTypeOf<"End Call">().toMatchTypeOf<NodeType>();
+    expectTypeOf<"Transfer Node">().toMatchTypeOf<NodeType>();
+    expectTypeOf<"Knowledge Base">().toMatchTypeOf<NodeType>();
+    expectTypeOf<"Webhook">().toMatchTypeOf<NodeType>();
+    expectTypeOf<"Custom Code">().toMatchTypeOf<NodeType>();
+    expectTypeOf<"Scheduling">().toMatchTypeOf<NodeType>();
+  });
+
+  it("does not include invalid values", () => {
+    expectTypeOf<"Unknown">().not.toMatchTypeOf<NodeType>();
+    expectTypeOf<"default">().not.toMatchTypeOf<NodeType>();
+  });
+});
+
+describe("PathwayNode", () => {
+  it("has required id, type, data fields", () => {
+    expectTypeOf<PathwayNode>().toHaveProperty("id").toEqualTypeOf<string>();
+    expectTypeOf<PathwayNode>().toHaveProperty("type").toMatchTypeOf<NodeType>();
+  });
+});
+
+describe("PathwaySpec", () => {
+  it("has name, nodes, edges", () => {
+    expectTypeOf<PathwaySpec>().toHaveProperty("name").toEqualTypeOf<string>();
+    expectTypeOf<PathwaySpec>().toHaveProperty("nodes").toMatchTypeOf<PathwayNode[]>();
+    expectTypeOf<PathwaySpec>().toHaveProperty("edges").toMatchTypeOf<PathwayEdge[]>();
   });
 });
