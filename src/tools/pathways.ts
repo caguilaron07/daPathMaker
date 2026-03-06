@@ -120,7 +120,7 @@ export function buildPathwayTools(client: BlandClient) {
         };
       }
       try {
-        await client.request("DELETE", `/v1/convo_pathway/${input.pathwayId}`);
+        await client.request("DELETE", `/v1/convo_pathway/${input.pathwayId}`, undefined);
         return {
           success: true,
           message: `Deleted pathway ${input.pathwayId}.`,

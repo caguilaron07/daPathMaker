@@ -70,7 +70,7 @@ export type PathwaySummary = {
   name: string;
   description?: string;
   status: string;
-  nodeCount: number;
+  nodeCount?: number;
   createdAt: string;
   updatedAt: string;
 };
