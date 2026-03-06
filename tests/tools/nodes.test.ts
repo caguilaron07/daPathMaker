@@ -47,7 +47,7 @@ describe("get_node_template", () => {
 });
 
 describe("add_node", () => {
-  it("fetches pathway then posts updated nodes", async () => {
+  it("fetches pathway then posts updated nodes and preserves edges", async () => {
     const client = makeClient(basePathway, {});
     const tools = buildNodeTools(client);
     const newNode: PathwayNode = { id: "n2", type: "End Call", data: {} };
@@ -55,6 +55,9 @@ describe("add_node", () => {
     expect(result.success).toBe(true);
     expect(result.message).toContain("n2");
     expect(client.request).toHaveBeenCalledTimes(2);
+    const postCall = (client.request as ReturnType<typeof vi.fn>).mock.calls[1] as [string, string, { nodes: unknown[]; edges: unknown[] }];
+    expect(postCall[2].nodes).toHaveLength(2);
+    expect(postCall[2].edges).toEqual([existingEdge]);
   });
 
   it("rejects duplicate node ID", async () => {
@@ -73,12 +76,14 @@ describe("add_node", () => {
 });
 
 describe("update_node", () => {
-  it("merges new data into existing node", async () => {
+  it("merges new data into existing node and preserves edges", async () => {
     const client = makeClient(basePathway, {});
     const tools = buildNodeTools(client);
     const result = await tools.update_node({ pathwayId: "p1", nodeId: "n1", data: { text: "Updated" } });
     expect(result.success).toBe(true);
     expect(result.message).toContain("n1");
+    const postCall = (client.request as ReturnType<typeof vi.fn>).mock.calls[1] as [string, string, { nodes: unknown[]; edges: unknown[] }];
+    expect(postCall[2].edges).toEqual([existingEdge]);
   });
 
   it("returns failure when node not found", async () => {

@@ -51,7 +51,7 @@ export function buildEdgeTools(client: BlandClient) {
           ...(input.condition !== undefined && { condition: input.condition }),
         };
         const edges = [...(pathway.edges ?? []), newEdge];
-        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, { edges });
+        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, { edges, nodes: pathway.nodes ?? [] });
         return {
           success: true,
           message: `Connected '${input.source}' -> '${input.target}'${input.label ? ` (label: "${input.label}")` : ""}.`,
@@ -85,7 +85,7 @@ export function buildEdgeTools(client: BlandClient) {
               }
             : e
         );
-        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, { edges: updatedEdges });
+        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, { edges: updatedEdges, nodes: pathway.nodes ?? [] });
         return {
           success: true,
           message: `Updated edge '${input.source}' -> '${input.target}'.`,
@@ -110,7 +110,7 @@ export function buildEdgeTools(client: BlandClient) {
             message: `No edge found from '${input.source}' to '${input.target}' in pathway ${input.pathwayId}.`,
           };
         }
-        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, { edges });
+        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, { edges, nodes: pathway.nodes ?? [] });
         return {
           success: true,
           message: `Deleted edge '${input.source}' -> '${input.target}'.`,

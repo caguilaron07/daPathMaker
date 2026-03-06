@@ -66,7 +66,7 @@ export function buildNodeTools(client: BlandClient) {
           };
         }
         const nodes = [...(pathway.nodes ?? []), input.node];
-        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, { nodes });
+        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, { nodes, edges: pathway.edges ?? [] });
         return {
           success: true,
           message: `Added node '${input.node.id}' (${input.node.type}) to pathway ${input.pathwayId}.`,
@@ -92,7 +92,7 @@ export function buildNodeTools(client: BlandClient) {
         const updatedNodes = nodes.map((n, i) =>
           i === nodeIndex ? { ...n, data: { ...n.data, ...input.data } } : n
         );
-        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, { nodes: updatedNodes });
+        await client.request("POST", `/v1/convo_pathway/${input.pathwayId}`, { nodes: updatedNodes, edges: pathway.edges ?? [] });
         return {
           success: true,
           message: `Updated node '${input.nodeId}' in pathway ${input.pathwayId}.`,

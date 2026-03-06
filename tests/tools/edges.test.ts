@@ -18,13 +18,16 @@ function makeClient(...responses: unknown[]): BlandClient {
 }
 
 describe("add_edge", () => {
-  it("adds edge between two existing nodes", async () => {
+  it("adds edge between two existing nodes and preserves nodes", async () => {
     const client = makeClient(basePathway, {});
     const tools = buildEdgeTools(client);
     const result = await tools.add_edge({ pathwayId: "p1", source: "b", target: "c" });
     expect(result.success).toBe(true);
     expect(result.message).toContain("b");
     expect(result.message).toContain("c");
+    const postCall = (client.request as ReturnType<typeof vi.fn>).mock.calls[1] as [string, string, { edges: unknown[]; nodes: unknown[] }];
+    expect(postCall[2].edges).toHaveLength(2);
+    expect(postCall[2].nodes).toEqual(basePathway.nodes);
   });
 
   it("rejects when source node does not exist", async () => {
@@ -50,11 +53,13 @@ describe("add_edge", () => {
 });
 
 describe("update_edge", () => {
-  it("updates edge label", async () => {
+  it("updates edge label and preserves nodes", async () => {
     const client = makeClient(basePathway, {});
     const tools = buildEdgeTools(client);
     const result = await tools.update_edge({ pathwayId: "p1", source: "a", target: "b", label: "no" });
     expect(result.success).toBe(true);
+    const postCall = (client.request as ReturnType<typeof vi.fn>).mock.calls[1] as [string, string, { edges: unknown[]; nodes: unknown[] }];
+    expect(postCall[2].nodes).toEqual(basePathway.nodes);
   });
 
   it("returns failure when edge does not exist", async () => {
@@ -66,14 +71,15 @@ describe("update_edge", () => {
 });
 
 describe("delete_edge", () => {
-  it("removes edge and updates pathway", async () => {
+  it("removes edge and preserves nodes in POST", async () => {
     const client = makeClient(basePathway, {});
     const tools = buildEdgeTools(client);
     const result = await tools.delete_edge({ pathwayId: "p1", source: "a", target: "b" });
     expect(result.success).toBe(true);
-    // Verify POST was called with empty edges array
-    const postCall = (client.request as ReturnType<typeof vi.fn>).mock.calls[1] as [string, string, { edges: unknown[] }];
+    // Verify POST was called with empty edges array and all nodes intact
+    const postCall = (client.request as ReturnType<typeof vi.fn>).mock.calls[1] as [string, string, { edges: unknown[]; nodes: unknown[] }];
     expect(postCall[2].edges).toHaveLength(0);
+    expect(postCall[2].nodes).toEqual(basePathway.nodes);
   });
 
   it("returns failure when edge does not exist", async () => {
