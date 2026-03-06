@@ -1,0 +1,167 @@
+import { describe, it, expect } from "vitest";
+import { validatePathwaySpec } from "../src/lib/validate.js";
+import type { PathwaySpec } from "../src/types/index.js";
+
+const minimalValid: PathwaySpec = {
+  name: "Test",
+  nodes: [
+    { id: "start", type: "Default", data: { text: "Hello" }, isStart: true },
+    { id: "end", type: "End Call", data: {} },
+  ],
+  edges: [{ source: "start", target: "end" }],
+};
+
+describe("validatePathwaySpec — valid pathway", () => {
+  it("returns empty array for valid minimal pathway", () => {
+    expect(validatePathwaySpec(minimalValid)).toHaveLength(0);
+  });
+});
+
+describe("validatePathwaySpec — structural rules", () => {
+  it("errors when no start node is designated", () => {
+    const spec: PathwaySpec = {
+      ...minimalValid,
+      nodes: minimalValid.nodes.map((n) => ({ ...n, isStart: false })),
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.toLowerCase().includes("start"))).toBe(true);
+  });
+
+  it("errors when no End Call node exists", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [{ id: "start", type: "Default", data: { text: "Hi" }, isStart: true }],
+      edges: [],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("End Call"))).toBe(true);
+  });
+
+  it("errors on duplicate node IDs", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "start", type: "End Call", data: {} },
+      ],
+      edges: [{ source: "start", target: "start" }],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.toLowerCase().includes("duplicate"))).toBe(true);
+  });
+
+  it("errors when edge references non-existent target node", () => {
+    const spec: PathwaySpec = {
+      ...minimalValid,
+      edges: [{ source: "start", target: "ghost" }],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("ghost"))).toBe(true);
+  });
+
+  it("errors when edge references non-existent source node", () => {
+    const spec: PathwaySpec = {
+      ...minimalValid,
+      edges: [{ source: "phantom", target: "end" }],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("phantom"))).toBe(true);
+  });
+
+  it("errors when non-end node has no outgoing edges", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "orphan", type: "Default", data: { text: "Lost" } },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [{ source: "start", target: "end" }],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("orphan"))).toBe(true);
+  });
+
+  it("returns ALL errors at once, not fail-fast", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: {} as never, isStart: true },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "start", target: "end" },
+        { source: "start", target: "missing" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    // Should catch both: missing text on Default AND missing edge target
+    expect(errors.length).toBeGreaterThan(1);
+  });
+});
+
+describe("validatePathwaySpec — type-specific rules", () => {
+  it("errors when Transfer Node is missing transferNumber", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "transfer", type: "Transfer Node", data: {} as never },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "start", target: "transfer" },
+        { source: "transfer", target: "end" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("transferNumber") && e.includes("transfer"))).toBe(true);
+  });
+
+  it("errors when Webhook node is missing url", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "hook", type: "Webhook", data: { method: "POST" } as never },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "start", target: "hook" },
+        { source: "hook", target: "end" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("url") && e.includes("hook"))).toBe(true);
+  });
+
+  it("errors when Default node is missing text", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: {} as never, isStart: true },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [{ source: "start", target: "end" }],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("text") && e.includes("start"))).toBe(true);
+  });
+
+  it("errors when Knowledge Base is missing kbId", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "kb", type: "Knowledge Base", data: { prompt: "hello" } as never },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "start", target: "kb" },
+        { source: "kb", target: "end" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("kbId") && e.includes("kb"))).toBe(true);
+  });
+});
