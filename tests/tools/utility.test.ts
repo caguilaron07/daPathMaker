@@ -90,6 +90,7 @@ describe("preview_pathway", () => {
     expect(diagram).toContain("style");
     expect(diagram).toContain("#6366f1"); // Default node (greet) is purple
     expect(diagram).toContain("#ef4444"); // End Call node is red
+    expect(diagram).toContain("#10b981"); // Transfer Node is green
   });
 
   it("returns failure on API error", async () => {

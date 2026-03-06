@@ -87,8 +87,10 @@ export function buildUtilityTools(client: BlandClient) {
 
         // Edge declarations
         for (const edge of edges) {
-          const label = edge.label ? `|"${edge.label}"|` : "";
-          lines.push(`    ${sanitizeId(edge.source)} -->${label} ${sanitizeId(edge.target)}`);
+          const edgeDecl = edge.label
+            ? `    ${sanitizeId(edge.source)} -->|"${edge.label}"| ${sanitizeId(edge.target)}`
+            : `    ${sanitizeId(edge.source)} --> ${sanitizeId(edge.target)}`;
+          lines.push(edgeDecl);
         }
 
         // Per-node color style directives
