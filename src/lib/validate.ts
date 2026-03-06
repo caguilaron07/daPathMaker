@@ -29,6 +29,13 @@ export function validatePathwaySpec(spec: PathwaySpec): string[] {
     );
   }
 
+  if (startNodes.length > 1) {
+    const ids = startNodes.map((n) => `'${n.id}'`).join(", ");
+    errors.push(
+      `Multiple start nodes found: ${ids} — only one node can have isStart: true.`
+    );
+  }
+
   // 3. At least one End Call node required
   const hasEndCall = spec.nodes.some((n) => n.type === "End Call");
   if (!hasEndCall) {

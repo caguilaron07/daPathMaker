@@ -164,4 +164,89 @@ describe("validatePathwaySpec — type-specific rules", () => {
     const errors = validatePathwaySpec(spec);
     expect(errors.some((e) => e.includes("kbId") && e.includes("kb"))).toBe(true);
   });
+
+  it("errors when Custom Code node is missing code", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "custom", type: "Custom Code", data: {} as never },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "start", target: "custom" },
+        { source: "custom", target: "end" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("code") && e.includes("custom"))).toBe(true);
+  });
+
+  it("errors when Scheduling node is missing calendarId", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "sched", type: "Scheduling", data: {} as never },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "start", target: "sched" },
+        { source: "sched", target: "end" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("calendarId") && e.includes("sched"))).toBe(true);
+  });
+
+  it("errors when Webhook node is missing method", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "hook", type: "Webhook", data: { url: "https://example.com" } as never },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "start", target: "hook" },
+        { source: "hook", target: "end" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("method") && e.includes("hook"))).toBe(true);
+  });
+
+  it("errors when Knowledge Base node is missing prompt", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "kb", type: "Knowledge Base", data: { kbId: "kb-123" } as never },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "start", target: "kb" },
+        { source: "kb", target: "end" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("prompt") && e.includes("kb"))).toBe(true);
+  });
+
+  it("errors when multiple nodes have isStart: true", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "a", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "b", type: "Default", data: { text: "Also" }, isStart: true },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "a", target: "end" },
+        { source: "b", target: "end" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.toLowerCase().includes("multiple start"))).toBe(true);
+  });
 });
