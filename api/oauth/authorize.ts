@@ -32,6 +32,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     return;
   }
 
+  const registeredRedirectUri = process.env["MCP_REDIRECT_URI"];
+  if (!registeredRedirectUri || redirect_uri !== registeredRedirectUri) {
+    res.status(400).json({ error: "invalid_request", error_description: "redirect_uri not allowed" });
+    return;
+  }
+
   const code = randomBytes(32).toString("hex");
   const codeData = {
     clientId: client_id,
