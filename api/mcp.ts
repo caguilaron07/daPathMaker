@@ -1,4 +1,4 @@
-import createMcpHandler from "@vercel/mcp-adapter/next";
+import { createMcpHandler } from "@vercel/mcp-adapter";
 import { buildServer } from "../src/server.js";
 import { verifyToken } from "../src/lib/oauth.js";
 
@@ -8,15 +8,18 @@ import { verifyToken } from "../src/lib/oauth.js";
  */
 const mcpHandler = createMcpHandler(
   async (server) => {
-    // buildServer wires all 20 tools onto the provided server instance
-    buildServer(server);
+    // buildServer wires all 20 tools onto the provided server instance.
+    // Cast needed: @vercel/mcp-adapter bundles its own CJS copy of the SDK,
+    // producing a distinct McpServer type from the project's ESM import.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    buildServer(server as any);
   },
   {
     // ServerOptions — capabilities are wired by buildServer
   },
   {
-    redisUrl: process.env["REDIS_URL"],
-    basePath: "/api",
+    ...(process.env["REDIS_URL"] ? { redisUrl: process.env["REDIS_URL"] } : {}),
+    basePath: "/mcp",
   }
 );
 
