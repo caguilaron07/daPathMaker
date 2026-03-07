@@ -20,6 +20,7 @@ const mcpHandler = createMcpHandler(
   {
     ...(process.env["REDIS_URL"] ? { redisUrl: process.env["REDIS_URL"] } : {}),
     basePath: "/mcp",
+    // SSE is not supported by this adapter version; Streamable HTTP is used exclusively.
   }
 );
 
