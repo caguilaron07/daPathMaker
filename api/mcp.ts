@@ -25,11 +25,12 @@ const mcpHandler = createMcpHandler(
 
 /**
  * Wrap the MCP handler with bearer-token authentication.
- * Token verification is a stub until Task 6 replaces src/lib/oauth.ts.
+ * Verifies JWT tokens issued by the OAuth AS in api/oauth/.
  */
 async function authHandler(req: Request): Promise<Response> {
   const authHeader = req.headers.get("authorization") ?? "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+  // RFC 9110: auth-scheme matching is case-insensitive
+  const token = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7) : null;
 
   if (!token) {
     return new Response(JSON.stringify({ error: "Missing bearer token" }), {
