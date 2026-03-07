@@ -7,7 +7,7 @@ vi.mock("ioredis", () => {
     del: vi.fn(),
     quit: vi.fn(),
   }));
-  return { default: Redis };
+  return { Redis };
 });
 
 describe("getRedis", () => {
