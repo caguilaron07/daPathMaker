@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { createHash } from "crypto";
+import { createHash, timingSafeEqual } from "crypto";
 import { getRedis } from "../../src/lib/redis.js";
 import { signToken } from "../../src/lib/oauth.js";
 
@@ -40,10 +40,18 @@ function verifyPkce(verifier: string, challenge: string): boolean {
  * @throws Error with OAuth error code string on any validation failure.
  */
 export async function exchangeCode(params: ExchangeParams): Promise<TokenResponse> {
-  const expectedClientId = process.env["MCP_CLIENT_ID"];
-  const expectedSecret = process.env["MCP_CLIENT_SECRET"];
+  const expectedClientId = process.env["MCP_CLIENT_ID"] ?? "";
+  const expectedSecret = process.env["MCP_CLIENT_SECRET"] ?? "";
 
-  if (params.clientId !== expectedClientId || params.clientSecret !== expectedSecret) {
+  let idMatch = false;
+  let secretMatch = false;
+  try {
+    idMatch = timingSafeEqual(Buffer.from(params.clientId), Buffer.from(expectedClientId));
+    secretMatch = timingSafeEqual(Buffer.from(params.clientSecret), Buffer.from(expectedSecret));
+  } catch {
+    // timingSafeEqual throws when buffer lengths differ — treat as mismatch
+  }
+  if (!idMatch || !secretMatch) {
     throw new Error("invalid_client");
   }
 

@@ -10,7 +10,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse): void 
     authorization_endpoint: `${baseUrl}/oauth/authorize`,
     token_endpoint: `${baseUrl}/oauth/token`,
     token_endpoint_auth_methods_supported: ["client_secret_post"],
-    grant_types_supported: ["authorization_code", "refresh_token"],
+    grant_types_supported: ["authorization_code"],
     response_types_supported: ["code"],
     scopes_supported: ["read", "write"],
     code_challenge_methods_supported: ["S256"],

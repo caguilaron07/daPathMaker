@@ -14,6 +14,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     code_challenge_method,
   } = req.query as Record<string, string>;
 
+  if (!redirect_uri || !client_id || !code_challenge) {
+    res.status(400).json({ error: "invalid_request", error_description: "Missing required parameter" });
+    return;
+  }
+
   if (response_type !== "code") {
     res.status(400).json({ error: "unsupported_response_type" });
     return;
