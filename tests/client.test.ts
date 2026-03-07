@@ -93,7 +93,7 @@ describe("client.request retry", () => {
     vi.unstubAllGlobals();
   });
 
-  it("sends authorization header without Bearer prefix", async () => {
+  it("sends authorization header with Bearer prefix", async () => {
     process.env["BLAND_API_KEY"] = "my-secret-key";
     const client = createClient();
     const mockFetch = vi.fn().mockResolvedValue(
@@ -104,8 +104,7 @@ describe("client.request retry", () => {
     await client.request("GET", "/v1/convo_pathway");
     const callArgs = mockFetch.mock.calls[0] as [string, RequestInit];
     const headers = callArgs[1].headers as Record<string, string>;
-    expect(headers["authorization"]).toBe("my-secret-key");
-    expect(headers["authorization"]).not.toContain("Bearer");
+    expect(headers["authorization"]).toBe("Bearer my-secret-key");
     vi.unstubAllGlobals();
   });
 });

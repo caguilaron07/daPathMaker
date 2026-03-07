@@ -45,7 +45,7 @@ function makeRequest(apiKey: string) {
         response = await fetch(`${BASE_URL}${path}`, {
           method,
           headers: {
-            authorization: apiKey,
+            authorization: `Bearer ${apiKey}`,
             "content-type": "application/json",
           },
           ...(body !== undefined && { body: JSON.stringify(body) }),
