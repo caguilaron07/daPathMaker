@@ -71,9 +71,13 @@ function toContent(result: ToolResponse): { content: Array<{ type: "text"; text:
 
 /**
  * Create and configure the MCP server with all 20 BlandAI pathway tools.
- * Returns the McpServer instance for connecting to a transport.
+ * Accepts an optional existing McpServer (used by the Vercel HTTP transport);
+ * if omitted, a new McpServer is created (used by the stdio entry point).
+ *
+ * @param existingServer - An already-constructed McpServer to register tools on.
+ * @returns The configured McpServer instance ready to connect to a transport.
  */
-export function buildServer(): { server: McpServer } {
+export function buildServer(existingServer?: McpServer): { server: McpServer } {
   const client = createClient();
 
   const pathwayTools = buildPathwayTools(client);
@@ -82,10 +86,12 @@ export function buildServer(): { server: McpServer } {
   const edgeTools = buildEdgeTools(client);
   const utilityTools = buildUtilityTools(client);
 
-  const server = new McpServer(
-    { name: "daPathMaker", version: "0.1.0" },
-    { capabilities: { tools: {} } }
-  );
+  const server =
+    existingServer ??
+    new McpServer(
+      { name: "daPathMaker", version: "0.1.0" },
+      { capabilities: { tools: {} } }
+    );
 
   // ─── Pathway CRUD ────────────────────────────────────────────────────────
 
