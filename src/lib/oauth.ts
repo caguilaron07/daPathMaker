@@ -1,4 +1,4 @@
-import { SignJWT, jwtVerify, type JWTPayload } from "jose";
+import { SignJWT, jwtVerify } from "jose";
 
 const ALG = "HS256";
 const DEFAULT_EXPIRY = "1h";
