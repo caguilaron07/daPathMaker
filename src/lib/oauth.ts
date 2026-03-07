@@ -4,7 +4,7 @@ const ALG = "HS256";
 const DEFAULT_EXPIRY = "1h";
 
 function getSecret(): Uint8Array {
-  const secret = process.env["MCP_SECRET"];
+  const secret = process.env["MCP_SECRET"]?.trim();
   if (!secret || secret.length < 32) {
     throw new Error("MCP_SECRET must be set and at least 32 characters long.");
   }
@@ -12,7 +12,7 @@ function getSecret(): Uint8Array {
 }
 
 function getBaseUrl(): string {
-  const url = process.env["MCP_BASE_URL"];
+  const url = process.env["MCP_BASE_URL"]?.trim();
   if (!url) throw new Error("MCP_BASE_URL environment variable is required.");
   return url;
 }
