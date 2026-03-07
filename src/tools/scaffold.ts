@@ -39,9 +39,9 @@ export function buildScaffoldTool(client: BlandClient) {
       }
 
       try {
-        const pathway = await client.request<{ id: string; name: string }>(
+        const res = await client.request<{ status: string; pathway_id: string }>(
           "POST",
-          "/v1/convo_pathway",
+          "/api-v1/pathways",
           {
             name: spec.name,
             ...(spec.description !== undefined && { description: spec.description }),
@@ -51,8 +51,8 @@ export function buildScaffoldTool(client: BlandClient) {
         );
         return {
           success: true,
-          data: pathway,
-          message: `Created pathway '${spec.name}' with ID ${pathway.id} (${spec.nodes.length} nodes, ${spec.edges.length} edges).`,
+          data: res,
+          message: `Created pathway '${spec.name}' with ID ${res.pathway_id} (${spec.nodes.length} nodes, ${spec.edges.length} edges).`,
         };
       } catch (err) {
         const e = normalizeError(err);

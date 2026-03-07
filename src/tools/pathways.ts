@@ -9,8 +9,8 @@ type UpdatePathwayInput = { pathwayId: string; name?: string; description?: stri
 type DeletePathwayInput = { pathwayId: string; confirmed: boolean };
 type ClonePathwayInput = { pathwayId: string; newName: string };
 
-/** BlandAI API list response shape */
-type ListResponse = { pathways: PathwaySummary[] };
+/** BlandAI create pathway response shape */
+type CreateResponse = { status: string; pathway_id: string };
 
 /**
  * Build all pathway CRUD tools bound to a BlandClient.
@@ -20,11 +20,12 @@ export function buildPathwayTools(client: BlandClient) {
   return {
     /**
      * List all pathways in the account.
+     * BlandAI returns a raw JSON array (not a wrapped object).
      */
     async list_pathways(_input: ListPathwaysInput): Promise<ToolResponse<PathwaySummary[]>> {
       try {
-        const res = await client.request<ListResponse>("GET", "/v1/convo_pathway");
-        const pathways = res.pathways ?? [];
+        const res = await client.request<PathwaySummary[]>("GET", "/v1/convo_pathway");
+        const pathways = Array.isArray(res) ? res : [];
         return {
           success: true,
           data: pathways,
@@ -62,9 +63,9 @@ export function buildPathwayTools(client: BlandClient) {
      */
     async create_pathway(input: CreatePathwayInput): Promise<ToolResponse> {
       try {
-        const pathway = await client.request<{ id: string; name: string }>(
+        const res = await client.request<CreateResponse>(
           "POST",
-          "/v1/convo_pathway",
+          "/api-v1/pathways",
           {
             name: input.name,
             ...(input.description !== undefined && { description: input.description }),
@@ -72,8 +73,8 @@ export function buildPathwayTools(client: BlandClient) {
         );
         return {
           success: true,
-          data: pathway,
-          message: `Created pathway '${input.name}' with ID ${pathway.id}.`,
+          data: res,
+          message: `Created pathway '${input.name}' with ID ${res.pathway_id}.`,
         };
       } catch (err) {
         const e = normalizeError(err);
@@ -145,9 +146,9 @@ export function buildPathwayTools(client: BlandClient) {
           "GET",
           `/v1/convo_pathway/${input.pathwayId}`
         );
-        const cloned = await client.request<{ id: string; name: string }>(
+        const cloned = await client.request<CreateResponse>(
           "POST",
-          "/v1/convo_pathway",
+          "/api-v1/pathways",
           {
             name: input.newName,
             ...(source.description !== undefined && { description: source.description }),
@@ -158,7 +159,7 @@ export function buildPathwayTools(client: BlandClient) {
         return {
           success: true,
           data: cloned,
-          message: `Cloned pathway '${source.name}' to '${input.newName}' with ID ${cloned.id}.`,
+          message: `Cloned pathway '${source.name}' to '${input.newName}' with ID ${cloned.pathway_id}.`,
         };
       } catch (err) {
         const e = normalizeError(err);

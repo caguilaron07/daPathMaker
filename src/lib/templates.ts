@@ -21,7 +21,7 @@ const TEMPLATES: Record<NodeType, NodeTemplate> = {
   "Default": {
     type: "Default",
     required: {
-      text: "<the message the AI speaks at this step>",
+      prompt: "<the message or instructions for the AI at this step>",
     },
     optional: {
       voice: "default",
