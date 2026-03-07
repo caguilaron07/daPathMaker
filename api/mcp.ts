@@ -19,8 +19,8 @@ const mcpHandler = createMcpHandler(
   },
   {
     ...(process.env["REDIS_URL"] ? { redisUrl: process.env["REDIS_URL"] } : {}),
-    basePath: "/mcp",
-    // SSE is not supported by this adapter version; Streamable HTTP is used exclusively.
+    // No basePath: adapter's default streamableHttpEndpoint is "/mcp", which matches our route.
+    // Setting basePath: "/mcp" would derive the endpoint as "/mcp/mcp" — wrong.
   }
 );
 
