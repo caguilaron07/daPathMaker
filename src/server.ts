@@ -145,6 +145,9 @@ export function buildServer(existingServer?: McpServer): { server: McpServer } {
 
   server.tool(
     "delete_pathway",
+    // Destructive: requires 'write' scope. Scope is enforced at the auth middleware
+    // layer (api/mcp.ts authHandler). Per-tool scope injection is not supported
+    // by @vercel/mcp-adapter v0.7.0.
     "Permanently delete a pathway and all its nodes/edges. Requires confirmed: true.",
     {
       pathwayId: z.string().describe("Pathway ID to delete"),
@@ -325,6 +328,9 @@ export function buildServer(existingServer?: McpServer): { server: McpServer } {
 
   server.tool(
     "publish_pathway",
+    // Destructive: requires 'write' scope. Scope is enforced at the auth middleware
+    // layer (api/mcp.ts authHandler). Per-tool scope injection is not supported
+    // by @vercel/mcp-adapter v0.7.0.
     "Validate a pathway locally then publish it via the BlandAI API.",
     { pathwayId: z.string().describe("Pathway ID") },
     async ({ pathwayId }) => toContent(await utilityTools.publish_pathway({ pathwayId }))
@@ -340,6 +346,9 @@ export function buildServer(existingServer?: McpServer): { server: McpServer } {
 
   server.tool(
     "restore_pathway_version",
+    // Destructive: requires 'write' scope. Scope is enforced at the auth middleware
+    // layer (api/mcp.ts authHandler). Per-tool scope injection is not supported
+    // by @vercel/mcp-adapter v0.7.0.
     "Restore a pathway to a specific version (requires plan support on BlandAI).",
     {
       pathwayId: z.string().describe("Pathway ID"),

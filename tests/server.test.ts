@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeAll } from "vitest";
+import { requireScope } from "../src/lib/oauth.js";
 
 vi.mock("../src/lib/client.js", () => ({
   createClient: vi.fn().mockReturnValue({
@@ -39,5 +40,19 @@ describe("buildServer", () => {
   it("TOOL_NAMES contains no duplicates", () => {
     const unique = new Set(TOOL_NAMES);
     expect(unique.size).toBe(TOOL_NAMES.length);
+  });
+});
+
+describe("requireScope", () => {
+  it("passes when the required scope is present", () => {
+    expect(() =>
+      requireScope({ sub: "client", scope: "read write" }, "write")
+    ).not.toThrow();
+  });
+
+  it("throws when the required scope is missing", () => {
+    expect(() =>
+      requireScope({ sub: "client", scope: "read" }, "write")
+    ).toThrow("insufficient_scope");
   });
 });

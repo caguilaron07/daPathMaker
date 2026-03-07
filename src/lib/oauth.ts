@@ -91,3 +91,16 @@ export function hasScope(claims: TokenClaims, required: string): boolean {
   const scopes = claims.scope.split(" ");
   return scopes.includes(required);
 }
+
+/**
+ * Assert that a token's claims include the required scope.
+ * Throws an error with "insufficient_scope" if the scope is missing.
+ *
+ * @param claims - Verified token claims from `verifyToken`.
+ * @param required - The scope string that must be present.
+ */
+export function requireScope(claims: TokenClaims, required: string): void {
+  if (!hasScope(claims, required)) {
+    throw new Error(`insufficient_scope: '${required}' scope required`);
+  }
+}

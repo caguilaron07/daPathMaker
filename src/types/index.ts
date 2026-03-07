@@ -80,3 +80,9 @@ export type PathwayDetail = PathwaySummary & {
   nodes: PathwayNode[];
   edges: PathwayEdge[];
 };
+
+/** OAuth claims attached to an authenticated request */
+export type AuthContext = {
+  sub: string;
+  scope: string;
+};
