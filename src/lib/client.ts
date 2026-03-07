@@ -19,9 +19,9 @@ export type BlandClient = {
 /** Validate API key and create a client. Throws on missing key. */
 export function createClient(): BlandClient {
   const apiKey = process.env["BLAND_API_KEY"];
-  if (!apiKey) {
+  if (!apiKey || apiKey.trim().length < 8) {
     throw new Error(
-      "BLAND_API_KEY environment variable is required. " +
+      "BLAND_API_KEY environment variable is required and must be at least 8 characters. " +
         "Set it in your .env file or export it in your shell."
     );
   }

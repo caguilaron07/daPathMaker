@@ -17,6 +17,16 @@ describe("createClient", () => {
     expect(() => createClient()).toThrow("BLAND_API_KEY");
   });
 
+  it("throws if BLAND_API_KEY is empty string", () => {
+    process.env["BLAND_API_KEY"] = "";
+    expect(() => createClient()).toThrow("BLAND_API_KEY");
+  });
+
+  it("throws if BLAND_API_KEY is too short (< 8 chars)", () => {
+    process.env["BLAND_API_KEY"] = "short";
+    expect(() => createClient()).toThrow("BLAND_API_KEY");
+  });
+
   it("returns a client when API key is set", () => {
     process.env["BLAND_API_KEY"] = "test-key";
     const client = createClient();
