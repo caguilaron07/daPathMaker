@@ -19,4 +19,11 @@ describe("api/mcp handler", () => {
     expect(typeof mod.POST).toBe("function");
     expect(typeof mod.DELETE).toBe("function");
   });
+
+  it("returns 401 when no Authorization header is present", async () => {
+    const mod = await import("../../api/mcp.js");
+    const req = new Request("http://localhost/mcp", { method: "POST" });
+    const res = await mod.POST(req);
+    expect(res.status).toBe(401);
+  });
 });
