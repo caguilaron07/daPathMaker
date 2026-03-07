@@ -144,6 +144,15 @@ function validateNodeFields(node: PathwayNode): string[] {
       }
       break;
 
+    case "Wait for Response":
+      if (!d["text"]) {
+        errors.push(
+          `Node '${node.id}' (Wait for Response) is missing required field 'text' — ` +
+            `the message the AI speaks before waiting.`
+        );
+      }
+      break;
+
     // End Call has no required fields beyond what the type system enforces
   }
 

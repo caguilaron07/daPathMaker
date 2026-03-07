@@ -8,6 +8,7 @@ export const NODE_TYPES: NodeType[] = [
   "Webhook",
   "Custom Code",
   "Scheduling",
+  "Wait for Response",
 ];
 
 export type NodeTemplate = {
@@ -92,6 +93,18 @@ const TEMPLATES: Record<NodeType, NodeTemplate> = {
       timezone: "UTC",
     },
     description: "Book an appointment using BlandAI's scheduling integration.",
+  },
+  "Wait for Response": {
+    type: "Wait for Response",
+    required: {
+      text: "<the message the AI speaks before waiting>",
+    },
+    optional: {
+      waitSeconds: 30,
+      holdMessage: "<message to repeat while waiting for response>",
+    },
+    description:
+      "Like Default but pauses if the caller needs time to respond or is placed on hold.",
   },
 };
 

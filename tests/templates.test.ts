@@ -3,14 +3,15 @@ import { getNodeTemplate, NODE_TYPES } from "../src/lib/templates.js";
 import type { NodeType } from "../src/types/index.js";
 
 describe("NODE_TYPES", () => {
-  it("contains exactly 7 node types", () => {
-    expect(NODE_TYPES).toHaveLength(7);
+  it("contains exactly 8 node types", () => {
+    expect(NODE_TYPES).toHaveLength(8);
   });
 
   it("contains all expected types", () => {
     const expected: NodeType[] = [
       "Default", "End Call", "Transfer Node",
       "Knowledge Base", "Webhook", "Custom Code", "Scheduling",
+      "Wait for Response",
     ];
     for (const t of expected) {
       expect(NODE_TYPES).toContain(t);
@@ -65,6 +66,11 @@ describe("getNodeTemplate", () => {
   it("End Call has no required fields", () => {
     const t = getNodeTemplate("End Call");
     expect(Object.keys(t.required)).toHaveLength(0);
+  });
+
+  it("Wait for Response template requires text", () => {
+    const t = getNodeTemplate("Wait for Response");
+    expect(Object.keys(t.required)).toContain("text");
   });
 
   it("throws for unknown node type", () => {

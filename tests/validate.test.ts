@@ -233,6 +233,40 @@ describe("validatePathwaySpec — type-specific rules", () => {
     expect(errors.some((e) => e.includes("prompt") && e.includes("kb"))).toBe(true);
   });
 
+  it("errors when Wait for Response node is missing text", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "wait", type: "Wait for Response", data: {} as never },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "start", target: "wait" },
+        { source: "wait", target: "end" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors.some((e) => e.includes("text") && e.includes("wait"))).toBe(true);
+  });
+
+  it("accepts valid Wait for Response node", () => {
+    const spec: PathwaySpec = {
+      name: "Test",
+      nodes: [
+        { id: "start", type: "Default", data: { text: "Hi" }, isStart: true },
+        { id: "wait", type: "Wait for Response", data: { text: "Please hold" } },
+        { id: "end", type: "End Call", data: {} },
+      ],
+      edges: [
+        { source: "start", target: "wait" },
+        { source: "wait", target: "end" },
+      ],
+    };
+    const errors = validatePathwaySpec(spec);
+    expect(errors).toHaveLength(0);
+  });
+
   it("errors when multiple nodes have isStart: true", () => {
     const spec: PathwaySpec = {
       name: "Test",

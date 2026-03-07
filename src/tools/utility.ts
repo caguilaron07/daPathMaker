@@ -22,6 +22,7 @@ const NODE_COLORS: Record<string, string> = {
   "Webhook": "#f59e0b",
   "Custom Code": "#f59e0b",
   "Scheduling": "#10b981",
+  "Wait for Response": "#8b5cf6",
 };
 
 /**

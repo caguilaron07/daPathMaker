@@ -93,6 +93,25 @@ describe("preview_pathway", () => {
     expect(diagram).toContain("#10b981"); // Transfer Node is green
   });
 
+  it("applies correct color for Wait for Response node", async () => {
+    const pathwayWithWait = {
+      ...validPathway,
+      nodes: [
+        ...validPathway.nodes,
+        { id: "hold", type: "Wait for Response", data: { text: "Please hold" } },
+      ],
+      edges: [
+        ...validPathway.edges,
+        { source: "greet", target: "hold" },
+        { source: "hold", target: "end" },
+      ],
+    };
+    const tools = buildUtilityTools(makeClient(pathwayWithWait));
+    const result = await tools.preview_pathway({ pathwayId: "p1" });
+    const diagram = (result.data as { diagram: string }).diagram;
+    expect(diagram).toContain("#8b5cf6"); // Wait for Response is violet
+  });
+
   it("returns failure on API error", async () => {
     const tools = buildUtilityTools(makeErrorClient({ status: 500, message: "Down" }));
     const result = await tools.preview_pathway({ pathwayId: "p1" });

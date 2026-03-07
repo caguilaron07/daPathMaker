@@ -46,6 +46,8 @@ const PathwayNodeSchema = z.object({
   type: NodeTypeSchema,
   data: NodeDataSchema,
   isStart: z.boolean().optional().describe("Whether this is the start node"),
+  isGlobal: z.boolean().optional().describe("Mark as a Global Node — accessible from every other node and auto-returns after execution"),
+  globalLabel: z.string().optional().describe("Label that triggers routing to this global node (required when isGlobal is true)"),
 });
 
 const PathwayEdgeSchema = z.object({

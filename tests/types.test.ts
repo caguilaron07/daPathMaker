@@ -17,7 +17,7 @@ describe("ToolResponse", () => {
 });
 
 describe("NodeType", () => {
-  it("includes all 7 expected values", () => {
+  it("includes all 8 expected values", () => {
     expectTypeOf<"Default">().toMatchTypeOf<NodeType>();
     expectTypeOf<"End Call">().toMatchTypeOf<NodeType>();
     expectTypeOf<"Transfer Node">().toMatchTypeOf<NodeType>();
@@ -25,6 +25,7 @@ describe("NodeType", () => {
     expectTypeOf<"Webhook">().toMatchTypeOf<NodeType>();
     expectTypeOf<"Custom Code">().toMatchTypeOf<NodeType>();
     expectTypeOf<"Scheduling">().toMatchTypeOf<NodeType>();
+    expectTypeOf<"Wait for Response">().toMatchTypeOf<NodeType>();
   });
 
   it("does not include invalid values", () => {

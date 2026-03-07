@@ -14,7 +14,8 @@ export type NodeType =
   | "Knowledge Base"
   | "Webhook"
   | "Custom Code"
-  | "Scheduling";
+  | "Scheduling"
+  | "Wait for Response";
 
 /** Data fields per node type */
 export type DefaultNodeData = { text: string };
@@ -30,6 +31,7 @@ export type WebhookNodeData = {
 };
 export type CustomCodeNodeData = { code: string; timeout?: number };
 export type SchedulingNodeData = { calendarId: string; confirmationMessage?: string; timezone?: string };
+export type WaitForResponseNodeData = { text: string; waitSeconds?: number; holdMessage?: string };
 
 export type NodeData =
   | DefaultNodeData
@@ -38,7 +40,8 @@ export type NodeData =
   | KnowledgeBaseNodeData
   | WebhookNodeData
   | CustomCodeNodeData
-  | SchedulingNodeData;
+  | SchedulingNodeData
+  | WaitForResponseNodeData;
 
 /** A single node in a pathway graph */
 export type PathwayNode = {
@@ -46,6 +49,10 @@ export type PathwayNode = {
   type: NodeType;
   data: NodeData;
   isStart?: boolean;
+  /** Mark this node as a Global Node — accessible from every other node in the pathway. */
+  isGlobal?: boolean;
+  /** Label that triggers routing to this global node (required when isGlobal is true). */
+  globalLabel?: string;
 };
 
 /** A directed edge between two nodes */
